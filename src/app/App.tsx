@@ -4,6 +4,7 @@ import { createSpeechEngine } from '../engine/speech/create-engine';
 import { resolveVoice } from '../engine/voices/voices';
 import { TextSource } from '../sources/text-source';
 import { PdfSource } from '../sources/pdf-source';
+import { UrlSource } from '../sources/url-source';
 import { LoadError, type LoadResult } from '../sources/source';
 import {
   addBookmark,
@@ -48,6 +49,7 @@ export function App({ engineOverride }: AppProps = {}) {
   const [message, setMessage] = useState<BannerMessage | null>(null);
   const [busy, setBusy] = useState(false);
   const [resume, setResume] = useState<ResumeCandidate | null>(null);
+  const [showUrlFallback, setShowUrlFallback] = useState(false);
   const startIndexRef = useRef(0);
 
   const audioAvailable = engine !== null && voices.length > 0;
@@ -154,6 +156,41 @@ export function App({ engineOverride }: AppProps = {}) {
     [loadFrom, showLoadError],
   );
 
+  const handleLoadUrl = useCallback(
+    async (url: string) => {
+      setBusy(true);
+      setMessage({ tone: 'info', text: `Fetching ${url}…` });
+      try {
+        loadFrom(await new UrlSource().load({ url }));
+        setShowUrlFallback(false);
+        setMessage(null);
+      } catch (err) {
+        showLoadError(err);
+        // On a blocked fetch, guide the user to the paste-the-page fallback.
+        if (err instanceof LoadError && err.type === 'fetch-blocked') setShowUrlFallback(true);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [loadFrom, showLoadError],
+  );
+
+  const handleLoadPastedPage = useCallback(
+    async (html: string) => {
+      setBusy(true);
+      setMessage(null);
+      try {
+        loadFrom(await new UrlSource().load({ pastedHtml: html }));
+        setShowUrlFallback(false);
+      } catch (err) {
+        showLoadError(err);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [loadFrom, showLoadError],
+  );
+
   const handleScriptureToggle = useCallback(
     (on: boolean) => {
       updatePrefs({ scriptureMode: on });
@@ -224,7 +261,14 @@ export function App({ engineOverride }: AppProps = {}) {
       )}
 
       <main className="app__main">
-        <SourcePicker onLoadText={handleLoadText} onLoadPdf={handleLoadPdf} busy={busy} />
+        <SourcePicker
+          onLoadText={handleLoadText}
+          onLoadPdf={handleLoadPdf}
+          onLoadUrl={handleLoadUrl}
+          onLoadPastedPage={handleLoadPastedPage}
+          busy={busy}
+          showUrlFallback={showUrlFallback}
+        />
 
         <div className="controls">
           <PlaybackBar

@@ -144,14 +144,14 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 ### Tests for User Story 4
 
-- [ ] T046 [P] [US4] Unit tests for `UrlSource` (fetch-blocked → `LoadError{fetch-blocked}`; Readability extraction from pasted HTML) in `tests/unit/url-source.test.ts`
-- [ ] T047 [P] [US4] E2E test: blocked URL → banner + paste fallback → main text extracted and playable in `tests/e2e/us4-url.spec.ts`
+- [X] T046 [P] [US4] Unit tests for `UrlSource` (fetch-blocked → `LoadError{fetch-blocked}`; Readability extraction from pasted HTML) in `tests/unit/url-source.test.ts`
+- [X] T047 [P] [US4] E2E test: blocked URL → banner + paste fallback → main text extracted and playable in `tests/e2e/us4-url.spec.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T048 [US4] Implement `UrlSource` (direct `fetch` attempt; `pastedHtml` → DOM → `@mozilla/readability`; no app-origin calls) in `src/sources/url-source.ts` per contracts/source-loaders.md
-- [ ] T049 [US4] Add the URL tab + paste-fallback UI to `src/ui/components/SourcePicker.tsx` (depends on T035)
-- [ ] T050 [US4] Wire URL load and `fetch-blocked` → paste-fallback path in `src/app/App.tsx` (depends on T048, T049)
+- [X] T048 [US4] Implement `UrlSource` (direct `fetch` attempt; `pastedHtml` → DOM → `@mozilla/readability`; no app-origin calls) in `src/sources/url-source.ts` per contracts/source-loaders.md
+- [X] T049 [US4] Add the URL tab + paste-fallback UI to `src/ui/components/SourcePicker.tsx` (depends on T035)
+- [X] T050 [US4] Wire URL load and `fetch-blocked` → paste-fallback path in `src/app/App.tsx` (depends on T048, T049)
 
 **Checkpoint**: URL reading works with the paste fallback, still fully client-side.
 
