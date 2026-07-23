@@ -1,5 +1,7 @@
 # Read It Aloud
 
+**Live site: https://sreegd.github.io/readitaloud/**
+
 A private, **fully client-side** web app that reads your **text, PDFs, and web pages** aloud with follow-along highlighting and full playback control — plus a **scripture mode** built for verse-by-verse devotional reading. Nothing you load ever leaves your device.
 
 ## Features
@@ -31,6 +33,16 @@ npm run preview    # serve the production build at http://localhost:4173
 ```
 
 The build is **static files only** — deploy `dist/` to any static host (GitHub Pages, Netlify, Cloudflare Pages, an S3 bucket, etc.). There is no server to run.
+
+### Deploy to GitHub Pages
+
+This repo is deployed to GitHub Pages from the `gh-pages` branch. To publish the latest build:
+
+```bash
+npm run deploy     # builds and pushes dist/ to the gh-pages branch
+```
+
+Vite is configured with `base: './'` (relative asset paths), so the site works from the `/readitaloud/` project subpath. A `.nojekyll` file is included so GitHub serves the asset folders as-is.
 
 ## Testing
 
