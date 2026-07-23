@@ -28,13 +28,13 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project directory structure per plan.md: `src/{app,domain/{segmentation,normalize,model,player},engine/{speech,voices},sources,persistence,ui/{components,hooks},styles}` and `tests/{unit,component,e2e}`
-- [ ] T002 Initialize Vite + React 18 + TypeScript (strict) project: `package.json`, `vite.config.ts`, `tsconfig.json` (strict, ES2022), `index.html`, `src/main.tsx`
-- [ ] T003 [P] Add runtime dependencies (`pdfjs-dist`, `@mozilla/readability`, `idb-keyval`) to `package.json`
-- [ ] T004 [P] Configure ESLint + Prettier + TS strict rules in `.eslintrc.*` and `.prettierrc`
-- [ ] T005 [P] Configure Vitest + Testing Library in `vitest.config.ts` and `tests/setup.ts`
-- [ ] T006 [P] Configure Playwright in `playwright.config.ts` (evergreen browsers, dev-server hook)
-- [ ] T007 [P] Add npm scripts (`dev`, `build`, `preview`, `test`, `test:e2e`) and confirm `build` emits a static `dist/` in `package.json`
+- [X] T001 Create project directory structure per plan.md: `src/{app,domain/{segmentation,normalize,model,player},engine/{speech,voices},sources,persistence,ui/{components,hooks},styles}` and `tests/{unit,component,e2e}`
+- [X] T002 Initialize Vite + React 18 + TypeScript (strict) project: `package.json`, `vite.config.ts`, `tsconfig.json` (strict, ES2022), `index.html`, `src/main.tsx`
+- [X] T003 [P] Add runtime dependencies (`pdfjs-dist`, `@mozilla/readability`, `idb-keyval`) to `package.json`
+- [X] T004 [P] Configure ESLint + Prettier + TS strict rules in `.eslintrc.*` and `.prettierrc`
+- [X] T005 [P] Configure Vitest + Testing Library in `vitest.config.ts` and `tests/setup.ts`
+- [X] T006 [P] Configure Playwright in `playwright.config.ts` (evergreen browsers, dev-server hook)
+- [X] T007 [P] Add npm scripts (`dev`, `build`, `preview`, `test`, `test:e2e`) and confirm `build` emits a static `dist/` in `package.json`
 
 ---
 
@@ -44,16 +44,16 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 **⚠️ CRITICAL**: No user story work begins until this phase is complete
 
-- [ ] T008 [P] Define domain model types (Source, Document, Segment, ReadingSession, PlaybackSettings, Voice, Preferences, Bookmark, LibraryEntry) in `src/domain/model/types.ts` per data-model.md
-- [ ] T009 [P] Define `SpeechEngine` interface + `SpeakRequest`/`SpeechError` types in `src/engine/speech/speech-engine.ts` per contracts/speech-engine.md
-- [ ] T010 Implement `WebSpeechEngine` wrapping `window.speechSynthesis` (speak/cancel/pause/resume, onVoicesChanged, isAvailable) in `src/engine/speech/web-speech-engine.ts` (depends on T009)
-- [ ] T011 [P] Implement `FakeSpeechEngine` with a controllable virtual clock and on-demand error emission in `src/engine/speech/fake-speech-engine.ts` (depends on T009)
-- [ ] T012 [P] Implement voice discovery, language grouping, and fallback resolution in `src/engine/voices/voices.ts` (depends on T009)
-- [ ] T013 [P] Implement Preferences store (localStorage load/save, range clamping, voice/language reconciliation, English default) in `src/persistence/preferences.ts` (depends on T008)
-- [ ] T014 [P] Implement `MessageBanner` component (dismissible, `aria-live="polite"`) in `src/ui/components/MessageBanner.tsx`
-- [ ] T015 [P] Implement `usePreferences` and `useVoices` hooks in `src/ui/hooks/usePreferences.ts` and `src/ui/hooks/useVoices.ts` (depend on T012, T013)
-- [ ] T016 Build app shell/layout (source area + reader + controls slots + banner) in `src/app/App.tsx` and wire bootstrap in `src/main.tsx`
-- [ ] T017 [P] Unit tests for voice fallback/grouping and preferences clamp/reconcile in `tests/unit/voices.test.ts` and `tests/unit/preferences.test.ts`
+- [X] T008 [P] Define domain model types (Source, Document, Segment, ReadingSession, PlaybackSettings, Voice, Preferences, Bookmark, LibraryEntry) in `src/domain/model/types.ts` per data-model.md
+- [X] T009 [P] Define `SpeechEngine` interface + `SpeakRequest`/`SpeechError` types in `src/engine/speech/speech-engine.ts` per contracts/speech-engine.md
+- [X] T010 Implement `WebSpeechEngine` wrapping `window.speechSynthesis` (speak/cancel/pause/resume, onVoicesChanged, isAvailable) in `src/engine/speech/web-speech-engine.ts` (depends on T009)
+- [X] T011 [P] Implement `FakeSpeechEngine` with a controllable virtual clock and on-demand error emission in `src/engine/speech/fake-speech-engine.ts` (depends on T009)
+- [X] T012 [P] Implement voice discovery, language grouping, and fallback resolution in `src/engine/voices/voices.ts` (depends on T009)
+- [X] T013 [P] Implement Preferences store (localStorage load/save, range clamping, voice/language reconciliation, English default) in `src/persistence/preferences.ts` (depends on T008)
+- [X] T014 [P] Implement `MessageBanner` component (dismissible, `aria-live="polite"`) in `src/ui/components/MessageBanner.tsx`
+- [X] T015 [P] Implement `usePreferences` and `useVoices` hooks in `src/ui/hooks/usePreferences.ts` and `src/ui/hooks/useVoices.ts` (depend on T012, T013)
+- [X] T016 Build app shell/layout (source area + reader + controls slots + banner) in `src/app/App.tsx` and wire bootstrap in `src/main.tsx`
+- [X] T017 [P] Unit tests for voice fallback/grouping and preferences clamp/reconcile in `tests/unit/voices.test.ts` and `tests/unit/preferences.test.ts`
 
 **Checkpoint**: TTS seam, model, persistence, and shell ready — user stories can begin.
 
@@ -67,23 +67,23 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 ### Tests for User Story 1
 
-- [ ] T018 [P] [US1] Unit tests for `normalizeForSpeech` (idempotent, hyphenation repair, footnote-marker strip, no line breaks) in `tests/unit/normalize.test.ts`
-- [ ] T019 [P] [US1] Unit tests for the sentence segmenter (contiguous indices, ≥1 segment, deterministic) in `tests/unit/segmentation.test.ts`
-- [ ] T020 [P] [US1] Unit tests for the reading-session state machine (play/pause/resume/stop/seek/end) driven by `FakeSpeechEngine` in `tests/unit/player.test.ts`
-- [ ] T021 [P] [US1] E2E test: paste → play → highlight → pause/resume → speed change → voice change in `tests/e2e/us1-paste.spec.ts`
+- [X] T018 [P] [US1] Unit tests for `normalizeForSpeech` (idempotent, hyphenation repair, footnote-marker strip, no line breaks) in `tests/unit/normalize.test.ts`
+- [X] T019 [P] [US1] Unit tests for the sentence segmenter (contiguous indices, ≥1 segment, deterministic) in `tests/unit/segmentation.test.ts`
+- [X] T020 [P] [US1] Unit tests for the reading-session state machine (play/pause/resume/stop/seek/end) driven by `FakeSpeechEngine` in `tests/unit/player.test.ts`
+- [X] T021 [P] [US1] E2E test: paste → play → highlight → pause/resume → speed change → voice change in `tests/e2e/us1-paste.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [P] [US1] Implement `normalizeForSpeech(displayText)` in `src/domain/normalize/normalize.ts` per contracts/segmentation.md
-- [ ] T023 [P] [US1] Implement sentence-mode `segment(rawText, opts)` in `src/domain/segmentation/segment.ts` per contracts/segmentation.md (depends on T022)
-- [ ] T024 [US1] Implement `TextSource` loader (trim, empty → `LoadError`) in `src/sources/text-source.ts` per contracts/source-loaders.md (depends on T008)
-- [ ] T025 [US1] Implement the reading-session state machine (speak-one-segment, advance on `end`, seek, status transitions) in `src/domain/player/reading-session.ts` (depends on T009, T023, T022)
-- [ ] T026 [US1] Implement `useReadingSession` hook bridging the state machine to React (status, activeIndex, controls) in `src/ui/hooks/useReadingSession.ts` (depends on T025)
-- [ ] T027 [P] [US1] Implement `Reader` component (render segments, highlight active, click-to-seek, auto-scroll, ARIA live) in `src/ui/components/Reader.tsx` per contracts/ui-contracts.md
-- [ ] T028 [P] [US1] Implement `PlaybackBar` (play/pause/stop, speed, pitch, volume; keyboard-operable) in `src/ui/components/PlaybackBar.tsx`
-- [ ] T029 [P] [US1] Implement `VoicePicker` (list voices, select, persist, silent fallback) in `src/ui/components/VoicePicker.tsx` (depends on T012)
-- [ ] T030 [US1] Implement `SourcePicker` with the Paste-text tab (textarea → `TextSource`) in `src/ui/components/SourcePicker.tsx`
-- [ ] T031 [US1] Wire US1 end-to-end in `src/app/App.tsx`: paste → segment → session → Reader/PlaybackBar/VoicePicker, plus the no-voices banner path (FR-019/FR-022)
+- [X] T022 [P] [US1] Implement `normalizeForSpeech(displayText)` in `src/domain/normalize/normalize.ts` per contracts/segmentation.md
+- [X] T023 [P] [US1] Implement sentence-mode `segment(rawText, opts)` in `src/domain/segmentation/segment.ts` per contracts/segmentation.md (depends on T022)
+- [X] T024 [US1] Implement `TextSource` loader (trim, empty → `LoadError`) in `src/sources/text-source.ts` per contracts/source-loaders.md (depends on T008)
+- [X] T025 [US1] Implement the reading-session state machine (speak-one-segment, advance on `end`, seek, status transitions) in `src/domain/player/reading-session.ts` (depends on T009, T023, T022)
+- [X] T026 [US1] Implement `useReadingSession` hook bridging the state machine to React (status, activeIndex, controls) in `src/ui/hooks/useReadingSession.ts` (depends on T025)
+- [X] T027 [P] [US1] Implement `Reader` component (render segments, highlight active, click-to-seek, auto-scroll, ARIA live) in `src/ui/components/Reader.tsx` per contracts/ui-contracts.md
+- [X] T028 [P] [US1] Implement `PlaybackBar` (play/pause/stop, speed, pitch, volume; keyboard-operable) in `src/ui/components/PlaybackBar.tsx`
+- [X] T029 [P] [US1] Implement `VoicePicker` (list voices, select, persist, silent fallback) in `src/ui/components/VoicePicker.tsx` (depends on T012)
+- [X] T030 [US1] Implement `SourcePicker` with the Paste-text tab (textarea → `TextSource`) in `src/ui/components/SourcePicker.tsx`
+- [X] T031 [US1] Wire US1 end-to-end in `src/app/App.tsx`: paste → segment → session → Reader/PlaybackBar/VoicePicker, plus the no-voices banner path (FR-019/FR-022)
 
 **Checkpoint**: US1 fully functional — the reading engine works for pasted text.
 
@@ -97,16 +97,16 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 ### Tests for User Story 2
 
-- [ ] T032 [P] [US2] Unit tests for `PdfSource` (reading order, `pageBreaks`, no-text → `LoadError{empty}`, non-PDF → `unsupported`) with mocked `pdfjs-dist` in `tests/unit/pdf-source.test.ts`
-- [ ] T033 [P] [US2] E2E test: open text PDF → play; open scanned PDF → banner; jump to a later section in `tests/e2e/us2-pdf.spec.ts`
+- [X] T032 [P] [US2] Unit tests for `PdfSource` (reading order, `pageBreaks`, no-text → `LoadError{empty}`, non-PDF → `unsupported`) with mocked `pdfjs-dist` in `tests/unit/pdf-source.test.ts`
+- [X] T033 [P] [US2] E2E test: open text PDF → play; open scanned PDF → banner; jump to a later section in `tests/e2e/us2-pdf.spec.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] Implement `PdfSource` (pdfjs-dist worker, page-ordered extraction, `pageBreaks`, hyphenation repair, empty/scanned detection) in `src/sources/pdf-source.ts` per contracts/source-loaders.md
-- [ ] T035 [US2] Add the Open-PDF tab + file input (`accept="application/pdf"`) to `src/ui/components/SourcePicker.tsx` (depends on T030)
-- [ ] T036 [US2] Wire PDF load → `LoadError` handling (`unsupported`/`empty`) → `MessageBanner` in `src/app/App.tsx` (depends on T034, T035)
-- [ ] T037 [P] [US2] Add incremental parse/progress so long PDFs become playable early (optional `onProgress`) in `src/sources/pdf-source.ts` and `src/ui/components/SourcePicker.tsx`
-- [ ] T037a [US2] Privacy verification test at the MVP boundary: assert zero app-origin network requests for paste and PDF sources (FR-021 / SC-008) in `tests/e2e/privacy.spec.ts`
+- [X] T034 [US2] Implement `PdfSource` (pdfjs-dist worker, page-ordered extraction, `pageBreaks`, hyphenation repair, empty/scanned detection) in `src/sources/pdf-source.ts` per contracts/source-loaders.md
+- [X] T035 [US2] Add the Open-PDF tab + file input (`accept="application/pdf"`) to `src/ui/components/SourcePicker.tsx` (depends on T030)
+- [X] T036 [US2] Wire PDF load → `LoadError` handling (`unsupported`/`empty`) → `MessageBanner` in `src/app/App.tsx` (depends on T034, T035)
+- [X] T037 [P] [US2] Add incremental parse/progress so long PDFs become playable early (optional `onProgress`) in `src/sources/pdf-source.ts` and `src/ui/components/SourcePicker.tsx`
+- [X] T037a [US2] Privacy verification test at the MVP boundary: assert zero app-origin network requests for paste and PDF sources (FR-021 / SC-008) in `tests/e2e/privacy.spec.ts`
 
 **Checkpoint**: 🎯 **MVP COMPLETE** — read aloud copied text and PDFs with full controls, privacy verified. Stop, validate (quickstart §1–3), and deploy/demo if ready.
 
