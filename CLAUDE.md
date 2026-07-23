@@ -2,10 +2,11 @@
 
 Client-side web app that reads content aloud (text-to-speech) with follow-along highlighting and full playback control. Spec-driven via [Spec Kit](https://github.com/github/spec-kit); active feature specs live under `specs/`.
 
-## Current feature
-`specs/001-read-aloud-reader/` — see `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`.
+## Features
+- **`specs/001-read-aloud-reader/`** — the reader. **Complete** (all 63 tasks), deployed to GitHub Pages (`gh-pages` branch, https://sreegd.github.io/readitaloud/). Read aloud text/PDF/URL, scripture mode, language/voice selection. Playback controls are a sticky dock.
+- **`specs/002-highlight-sync-polish/`** — word-level highlighting, a progress bar with scrub-to-seek, and comfortable auto-scroll. **Planned** (spec + plan done); reuses the existing `boundary`→`wordCharIndex` path and reading position. No new deps, no backend. New surface: `domain/highlight/word-map.ts` (pure), `ui/components/ProgressBar.tsx`, `ui/hooks/useAutoScroll.ts`, plus `Reader`/`App` edits.
 
-**Build order (per user):** start with the MVP — **paste/copied text + PDF**, read aloud with controls (User Stories P1 & P2). Scripture mode, URL loading, and multi-language are later increments.
+Deploy with `npm run deploy` (builds + pushes `dist/` to `gh-pages`).
 
 ## Tech stack
 - **Language/build**: TypeScript 5 (strict), React 18, Vite 5. Static SPA — **no backend**.
