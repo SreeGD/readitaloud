@@ -127,7 +127,7 @@ A reader working in a non-English language selects that language, and the app of
 - **FR-008**: Users MUST be able to choose among the voices available in their environment.
 - **FR-009**: The system MUST visually indicate the current reading position (e.g., highlight the active word/sentence/verse) in sync with the speech.
 - **FR-010**: Users MUST be able to move to and start reading from an arbitrary position in the document (e.g., click a sentence/section, or skip forward/back).
-- **FR-011**: The system SHOULD allow adjusting speech pitch and/or volume in addition to speed.
+- **FR-011**: The system SHOULD allow adjusting speech pitch and volume in addition to speed.
 
 **Scripture support**
 

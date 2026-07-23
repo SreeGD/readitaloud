@@ -106,8 +106,9 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 - [ ] T035 [US2] Add the Open-PDF tab + file input (`accept="application/pdf"`) to `src/ui/components/SourcePicker.tsx` (depends on T030)
 - [ ] T036 [US2] Wire PDF load → `LoadError` handling (`unsupported`/`empty`) → `MessageBanner` in `src/app/App.tsx` (depends on T034, T035)
 - [ ] T037 [P] [US2] Add incremental parse/progress so long PDFs become playable early (optional `onProgress`) in `src/sources/pdf-source.ts` and `src/ui/components/SourcePicker.tsx`
+- [ ] T037a [US2] Privacy verification test at the MVP boundary: assert zero app-origin network requests for paste and PDF sources (FR-021 / SC-008) in `tests/e2e/privacy.spec.ts`
 
-**Checkpoint**: 🎯 **MVP COMPLETE** — read aloud copied text and PDFs with full controls. Stop, validate (quickstart §1–3), and deploy/demo if ready.
+**Checkpoint**: 🎯 **MVP COMPLETE** — read aloud copied text and PDFs with full controls, privacy verified. Stop, validate (quickstart §1–3), and deploy/demo if ready.
 
 ---
 
@@ -184,7 +185,7 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 - [ ] T056 [P] Accessibility pass across components (keyboard nav, focus states, WCAG AA contrast, non-color highlight, aria-live) in `src/ui/components/`
 - [ ] T057 [P] Responsive/mobile layout pass in `src/styles/`
 - [ ] T058 [P] Performance: verify incremental PDF start and large-document responsiveness (SC-002, Performance Goals)
-- [ ] T059 [P] Privacy verification test: no app-origin network calls for paste/PDF sources (SC-008) in `tests/e2e/privacy.spec.ts`
+- [ ] T059 [P] Extend the privacy verification test (from T037a) to cover URL and all remaining sources — no app-origin network calls carrying content (SC-008) in `tests/e2e/privacy.spec.ts`
 - [ ] T060 [P] Write `README.md` with run/build/deploy (static hosting) instructions
 - [ ] T061 Run full quickstart.md validation end-to-end (MVP §1–3 + post-MVP)
 - [ ] T062 [P] Additional edge-case unit tests (offline, interrupted playback, mixed-language content) in `tests/unit/edge-cases.test.ts`
