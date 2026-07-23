@@ -34,17 +34,17 @@ A fully client-side web app that turns pasted text, uploaded PDFs, and web-page 
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-The project constitution (`.specify/memory/constitution.md`) is **not yet ratified** (still the template). No formal gates are defined, so none can be violated. In their place, this plan is evaluated against **provisional principles derived from the spec's own hard constraints**; run `/speckit-constitution` to ratify these (or your own) before implementation:
+Evaluated against the ratified project constitution (`.specify/memory/constitution.md`, **v1.0.0**):
 
-| Provisional principle (from spec) | Plan compliance |
+| Constitution principle | Plan compliance |
 |---|---|
-| **Client-side only / no backend for content** (FR-021, SC-008) | ✅ TTS, PDF parsing, and article extraction all run in the browser; document content never leaves the device. URL loading uses direct fetch-or-paste fallback, never an app server. |
-| **Privacy by default** | ✅ Only browser-local storage (`localStorage`/IndexedDB); no analytics on content; no network calls to an app origin for local sources. |
-| **Accessibility** (FR-023) | ✅ Keyboard-operable controls and ARIA live-region highlighting are first-class design outputs (see contracts). |
-| **Simplicity / YAGNI** | ✅ Minimal dependency set; segment-by-segment speech avoids speculative complexity; scanned-PDF OCR, cross-device sync, and per-segment language detection explicitly deferred (spec Assumptions). |
-| **Testability** | ✅ Speech engine and file/HTML parsers are injected behind interfaces so core logic is unit-testable without a real browser voice. |
+| **I. Client-Side Only / no backend for content** (FR-021, SC-008) | ✅ TTS, PDF parsing, and article extraction all run in the browser; document content never leaves the device. URL loading uses direct fetch-or-paste fallback, never an app server. |
+| **II. Privacy by Default** | ✅ Only browser-local storage (`localStorage`/IndexedDB); no analytics on content; no network calls to an app origin for local sources. |
+| **III. Accessibility First** (FR-023) | ✅ Keyboard-operable controls, non-color highlight, and ARIA live-region announcements are first-class design outputs (see contracts). |
+| **IV. Simplicity & YAGNI** | ✅ Minimal dependency set; segment-by-segment speech avoids speculative complexity; scanned-PDF OCR, cross-device sync, and per-segment language detection explicitly deferred. |
+| **V. Testable Core (Ports & Adapters)** | ✅ `domain/` stays framework/browser-free; speech engine and file/HTML parsers are injected behind interfaces so core logic is unit-testable without a real browser voice; speak-one-segment-at-a-time honored. |
 
-**Result**: PASS (provisional). No violations to track in Complexity Tracking. Recommend ratifying a real constitution before `/speckit-implement`.
+**Result**: PASS against constitution v1.0.0. No violations to track in Complexity Tracking.
 
 ## Project Structure
 
@@ -110,4 +110,4 @@ tests/
 
 ## Complexity Tracking
 
-No constitution violations to justify — this section is intentionally empty. (Constitution is not yet ratified; see Constitution Check.)
+No constitution violations to justify — this section is intentionally empty. (Passes constitution v1.0.0; see Constitution Check.)

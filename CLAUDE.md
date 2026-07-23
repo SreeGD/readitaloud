@@ -25,4 +25,4 @@ Client-side web app that reads content aloud (text-to-speech) with follow-along 
 Client-side only · privacy by default (browser-local storage, no content analytics) · accessible · simple/YAGNI (OCR of scanned PDFs, cross-device sync, per-segment language detection all out of scope for v1).
 
 ## Spec Kit workflow
-`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` (optional: `/speckit-clarify`, `/speckit-analyze`, `/speckit-checklist`). The project constitution (`.specify/memory/constitution.md`) is **not yet ratified** — consider `/speckit-constitution` before implementing.
+`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` (optional: `/speckit-clarify`, `/speckit-analyze`, `/speckit-checklist`). The project constitution is **ratified at v1.0.0** (`.specify/memory/constitution.md`) — every plan's Constitution Check must pass Principles I–V (client-side only, privacy, accessibility, simplicity, testable core) before implementation.
