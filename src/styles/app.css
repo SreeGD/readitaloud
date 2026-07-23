@@ -251,11 +251,22 @@ body {
   cursor: not-allowed;
 }
 
-.voice-picker {
+.voice-picker,
+.language-selector {
   display: flex;
   flex-direction: column;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.language-selector select {
+  font: inherit;
+  padding: 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  max-width: 200px;
 }
 
 .voice-picker select {

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReadingDocument } from '../domain/model/types';
 import { createSpeechEngine } from '../engine/speech/create-engine';
-import { resolveVoice } from '../engine/voices/voices';
+import {
+  hasVoiceForLanguage,
+  languageLabel,
+  primaryLang,
+  resolveVoice,
+} from '../engine/voices/voices';
 import { TextSource } from '../sources/text-source';
 import { PdfSource } from '../sources/pdf-source';
 import { UrlSource } from '../sources/url-source';
@@ -21,6 +26,7 @@ import { SourcePicker } from '../ui/components/SourcePicker';
 import { Reader } from '../ui/components/Reader';
 import { PlaybackBar } from '../ui/components/PlaybackBar';
 import { VoicePicker } from '../ui/components/VoicePicker';
+import { LanguageSelector } from '../ui/components/LanguageSelector';
 import { ScripturePanel } from '../ui/components/ScripturePanel';
 import type { SpeechEngine } from '../engine/speech/speech-engine';
 import { buildDocument } from './build-document';
@@ -51,6 +57,7 @@ export function App({ engineOverride }: AppProps = {}) {
   const [resume, setResume] = useState<ResumeCandidate | null>(null);
   const [showUrlFallback, setShowUrlFallback] = useState(false);
   const startIndexRef = useRef(0);
+  const notifiedLangRef = useRef<string | null>(null);
 
   const audioAvailable = engine !== null && voices.length > 0;
 
@@ -63,6 +70,26 @@ export function App({ engineOverride }: AppProps = {}) {
       if (resolved && resolved.id !== prefs.voiceId) updatePrefs({ voiceId: resolved.id });
     }
   }, [voices, prefs.voiceId, prefs.language, updatePrefs]);
+
+  // Tell the user (once per language) when their chosen language has no voice, and
+  // that a fallback is being used (FR-019). Fires on load and on explicit change.
+  useEffect(() => {
+    if (voices.length === 0) return;
+    if (hasVoiceForLanguage(voices, prefs.language)) {
+      notifiedLangRef.current = null;
+      return;
+    }
+    if (notifiedLangRef.current !== prefs.language) {
+      const fallback = resolveVoice(voices, prefs.voiceId || undefined, prefs.language);
+      setMessage({
+        tone: 'info',
+        text: `No voice is installed for ${languageLabel(prefs.language)}. Using ${
+          fallback?.name ?? 'a fallback voice'
+        } instead.`,
+      });
+      notifiedLangRef.current = prefs.language;
+    }
+  }, [voices, prefs.language, prefs.voiceId]);
 
   // Offer to resume the most recently read document (FR-016, SC-006).
   useEffect(() => {
@@ -191,6 +218,24 @@ export function App({ engineOverride }: AppProps = {}) {
     [loadFrom, showLoadError],
   );
 
+  // Selecting a language picks a matching voice (or a fallback) (FR-018/FR-019).
+  const handleLanguageChange = useCallback(
+    (language: string) => {
+      const resolved = resolveVoice(voices, undefined, language);
+      updatePrefs({ language, voiceId: resolved?.id ?? '' });
+    },
+    [voices, updatePrefs],
+  );
+
+  // Picking a voice keeps the language consistent with that voice.
+  const handleVoiceSelect = useCallback(
+    (voiceId: string) => {
+      const voice = voices.find((v) => v.id === voiceId);
+      updatePrefs(voice ? { voiceId, language: primaryLang(voice.lang) } : { voiceId });
+    },
+    [voices, updatePrefs],
+  );
+
   const handleScriptureToggle = useCallback(
     (on: boolean) => {
       updatePrefs({ scriptureMode: on });
@@ -285,10 +330,16 @@ export function App({ engineOverride }: AppProps = {}) {
             onPitch={(pitch) => updatePrefs({ pitch })}
             onVolume={(volume) => updatePrefs({ volume })}
           />
+          <LanguageSelector
+            voices={voices}
+            language={prefs.language}
+            onSelect={handleLanguageChange}
+          />
           <VoicePicker
             voices={voices}
             voiceId={prefs.voiceId}
-            onSelect={(voiceId) => updatePrefs({ voiceId })}
+            language={prefs.language}
+            onSelect={handleVoiceSelect}
           />
         </div>
 

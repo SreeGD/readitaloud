@@ -165,14 +165,14 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 ### Tests for User Story 5
 
-- [ ] T051 [P] [US5] Unit tests for language grouping + no-voice-for-language fallback in `tests/unit/language.test.ts`
-- [ ] T052 [P] [US5] E2E test: non-English language reads correctly; language w/o voice → message + fallback; English default on first load in `tests/e2e/us5-language.spec.ts`
+- [X] T051 [P] [US5] Unit tests for language grouping + no-voice-for-language fallback in `tests/unit/language.test.ts`
+- [X] T052 [P] [US5] E2E test: non-English language reads correctly; language w/o voice → message + fallback; English default on first load in `tests/e2e/us5-language.spec.ts`
 
 ### Implementation for User Story 5
 
-- [ ] T053 [US5] Implement `LanguageSelector` (choose language, default English, drives VoicePicker filter) in `src/ui/components/LanguageSelector.tsx`
-- [ ] T054 [US5] Extend `VoicePicker` to group voices by language and persist the language choice in `src/ui/components/VoicePicker.tsx` and `src/persistence/preferences.ts` (depends on T029, T013)
-- [ ] T055 [US5] Wire language selection into the session (utterance `lang`) and the no-voice messaging in `src/app/App.tsx` (depends on T053, T054)
+- [X] T053 [US5] Implement `LanguageSelector` (choose language, default English, drives VoicePicker filter) in `src/ui/components/LanguageSelector.tsx`
+- [X] T054 [US5] Extend `VoicePicker` to group voices by language and persist the language choice in `src/ui/components/VoicePicker.tsx` and `src/persistence/preferences.ts` (depends on T029, T013)
+- [X] T055 [US5] Wire language selection into the session (utterance `lang`) and the no-voice messaging in `src/app/App.tsx` (depends on T053, T054)
 
 **Checkpoint**: All user stories independently functional.
 

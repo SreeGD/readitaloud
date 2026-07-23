@@ -25,6 +25,22 @@ export function availableLanguages(voices: Voice[]): string[] {
   return [...groupByLanguage(voices).keys()].sort();
 }
 
+/** Voices belonging to a given primary language (empty if none). */
+export function voicesForLanguage(voices: Voice[], language: string): Voice[] {
+  const p = primaryLang(language);
+  return voices.filter((v) => primaryLang(v.lang) === p);
+}
+
+/** Human-readable language name in English, e.g. "en" -> "English". */
+export function languageLabel(code: string): string {
+  try {
+    const dn = new Intl.DisplayNames(['en'], { type: 'language' });
+    return dn.of(primaryLang(code)) ?? code.toUpperCase();
+  } catch {
+    return code.toUpperCase();
+  }
+}
+
 /** True if a language (by primary subtag) has any voice. */
 export function hasVoiceForLanguage(voices: Voice[], language: string): boolean {
   const p = primaryLang(language);

@@ -9,6 +9,7 @@ export async function installSpeechStub(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const voices = [
       { voiceURI: 'stub-en', name: 'Stub English', lang: 'en-US', localService: true, default: true },
+      { voiceURI: 'stub-es', name: 'Voz Española', lang: 'es-ES', localService: true, default: false },
     ];
     class StubUtterance extends EventTarget {
       text: string;
@@ -26,12 +27,14 @@ export async function installSpeechStub(page: Page): Promise<void> {
         this.text = text;
       }
     }
+    // Utterances stay "in progress" (like real multi-second speech) rather than
+    // auto-completing, so tests interact with a stable active segment. The player
+    // sequences one segment at a time; a new speak() cancels the previous one.
     const synth = {
       speaking: false,
       paused: false,
       pending: false,
       _current: null as StubUtterance | null,
-      _timer: 0 as unknown as ReturnType<typeof setTimeout>,
       getVoices: () => voices,
       addEventListener() {},
       removeEventListener() {},
@@ -40,15 +43,8 @@ export async function installSpeechStub(page: Page): Promise<void> {
         this._current = u;
         this.speaking = true;
         u.onstart?.();
-        this._timer = setTimeout(() => {
-          this.speaking = false;
-          const done = this._current;
-          this._current = null;
-          done?.onend?.();
-        }, 50);
       },
       cancel() {
-        clearTimeout(this._timer);
         this._current = null;
         this.speaking = false;
       },
@@ -59,9 +55,13 @@ export async function installSpeechStub(page: Page): Promise<void> {
         this.paused = false;
       },
     };
-    // @ts-expect-error install stub
-    window.speechSynthesis = synth;
-    // @ts-expect-error install stub
-    window.SpeechSynthesisUtterance = StubUtterance;
+    // window.speechSynthesis is a read-only accessor on the prototype; a plain
+    // assignment silently fails, so define an own data property that shadows it.
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: StubUtterance,
+      configurable: true,
+      writable: true,
+    });
   });
 }
