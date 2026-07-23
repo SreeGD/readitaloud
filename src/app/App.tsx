@@ -315,7 +315,7 @@ export function App({ engineOverride }: AppProps = {}) {
           showUrlFallback={showUrlFallback}
         />
 
-        <div className="controls">
+        <div className="playbar-dock">
           <PlaybackBar
             status={session.status}
             canPlay={canNavigate}
@@ -330,6 +330,9 @@ export function App({ engineOverride }: AppProps = {}) {
             onPitch={(pitch) => updatePrefs({ pitch })}
             onVolume={(volume) => updatePrefs({ volume })}
           />
+        </div>
+
+        <div className="settings-row">
           <LanguageSelector
             voices={voices}
             language={prefs.language}

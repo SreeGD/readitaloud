@@ -121,7 +121,7 @@ body {
 }
 
 .source-picker,
-.controls,
+.settings-row,
 .reader {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -195,12 +195,30 @@ body {
   margin: 0.5rem 0 0;
 }
 
-.controls {
+/* Sticky transport dock — keeps play/pause/stop + speed reachable while reading
+   a long document, without scrolling back up. */
+.playbar-dock {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+}
+
+.settings-row {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   align-items: flex-end;
-  justify-content: space-between;
 }
 
 .playbar {
@@ -403,17 +421,20 @@ body {
   .app {
     padding: 1rem 0.75rem 2.5rem;
   }
-  .controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .playbar,
-  .playbar__sliders,
+  .settings-row,
   .scripture__controls {
     flex-direction: column;
     align-items: stretch;
   }
-  .slider,
+  /* Keep the sticky dock compact: transport stays a row; sliders wrap. */
+  .playbar__sliders {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .slider {
+    min-width: 120px;
+    flex: 1 1 40%;
+  }
   .voice-picker,
   .language-selector {
     min-width: 0;
