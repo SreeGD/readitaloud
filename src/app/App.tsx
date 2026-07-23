@@ -357,7 +357,12 @@ export function App({ engineOverride }: AppProps = {}) {
           canNavigate={canNavigate}
         />
 
-        <Reader segments={segments} activeIndex={session.activeIndex} onSeek={session.seek} />
+        <Reader
+          segments={segments}
+          activeIndex={session.activeIndex}
+          onSeek={session.seek}
+          language={prefs.language}
+        />
       </main>
 
       <footer className="app__footer">

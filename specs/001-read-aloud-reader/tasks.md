@@ -182,13 +182,13 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 **Purpose**: Quality, accessibility, performance, privacy, and docs across all stories
 
-- [ ] T056 [P] Accessibility pass across components (keyboard nav, focus states, WCAG AA contrast, non-color highlight, aria-live) in `src/ui/components/`
-- [ ] T057 [P] Responsive/mobile layout pass in `src/styles/`
-- [ ] T058 [P] Performance: verify incremental PDF start and large-document responsiveness (SC-002, Performance Goals)
-- [ ] T059 [P] Extend the privacy verification test (from T037a) to cover URL and all remaining sources — no app-origin network calls carrying content (SC-008) in `tests/e2e/privacy.spec.ts`
-- [ ] T060 [P] Write `README.md` with run/build/deploy (static hosting) instructions
-- [ ] T061 Run full quickstart.md validation end-to-end (MVP §1–3 + post-MVP)
-- [ ] T062 [P] Additional edge-case unit tests (offline, interrupted playback, mixed-language content) in `tests/unit/edge-cases.test.ts`
+- [X] T056 [P] Accessibility pass across components (keyboard nav, focus states, WCAG AA contrast, non-color highlight, aria-live) in `src/ui/components/`
+- [X] T057 [P] Responsive/mobile layout pass in `src/styles/`
+- [X] T058 [P] Performance: verify incremental PDF start and large-document responsiveness (SC-002, Performance Goals)
+- [X] T059 [P] Extend the privacy verification test (from T037a) to cover URL and all remaining sources — no app-origin network calls carrying content (SC-008) in `tests/e2e/privacy.spec.ts`
+- [X] T060 [P] Write `README.md` with run/build/deploy (static hosting) instructions
+- [X] T061 Run full quickstart.md validation end-to-end (MVP §1–3 + post-MVP)
+- [X] T062 [P] Additional edge-case unit tests (offline, interrupted playback, mixed-language content) in `tests/unit/edge-cases.test.ts`
 
 ---
 

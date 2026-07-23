@@ -5,15 +5,24 @@ interface Props {
   segments: Segment[];
   activeIndex: number | null;
   onSeek: (index: number) => void;
+  /** BCP-47 reading language, set on the text so AT pronounces it correctly. */
+  language?: string;
 }
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
 /** Renders the document and follows along (FR-009, FR-010, FR-023). */
-export function Reader({ segments, activeIndex, onSeek }: Props) {
+export function Reader({ segments, activeIndex, onSeek, language }: Props) {
   const activeRef = useRef<HTMLButtonElement | null>(null);
 
-  // Keep the active segment in view.
+  // Keep the active segment in view (respecting reduced-motion preference).
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    activeRef.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }, [activeIndex]);
 
   if (segments.length === 0) {
@@ -32,7 +41,7 @@ export function Reader({ segments, activeIndex, onSeek }: Props) {
       <p className="visually-hidden" aria-live="polite">
         {activeSeg ? `Reading: ${activeSeg.displayText}` : ''}
       </p>
-      <div className="reader__body">
+      <div className="reader__body" lang={language}>
         {segments.map((seg) => {
           const isActive = seg.index === activeIndex;
           return (
