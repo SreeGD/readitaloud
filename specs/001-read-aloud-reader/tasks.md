@@ -120,17 +120,17 @@ Single-project SPA at repo root: source in `src/` (`app/`, `domain/`, `engine/`,
 
 ### Tests for User Story 3
 
-- [ ] T038 [P] [US3] Unit tests for verse segmentation heuristics + fallback to sentence mode in `tests/unit/scripture-segmentation.test.ts`
-- [ ] T039 [P] [US3] Unit tests for repeat (segment/range), between-verse pause, and next/prev via `FakeSpeechEngine` in `tests/unit/player-scripture.test.ts`
-- [ ] T040 [P] [US3] E2E test: verse nav, repeat verse/range, between-verse pause, resume from bookmark in `tests/e2e/us3-scripture.spec.ts`
+- [X] T038 [P] [US3] Unit tests for verse segmentation heuristics + fallback to sentence mode in `tests/unit/scripture-segmentation.test.ts`
+- [X] T039 [P] [US3] Unit tests for repeat (segment/range), between-verse pause, and next/prev via `FakeSpeechEngine` in `tests/unit/player-scripture.test.ts`
+- [X] T040 [P] [US3] E2E test: verse nav, repeat verse/range, between-verse pause, resume from bookmark in `tests/e2e/us3-scripture.spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T041 [US3] Extend the segmenter with scripture verse mode (`verseLabel`, verse-number → label, sentence fallback) in `src/domain/segmentation/segment.ts` (depends on T023)
-- [ ] T042 [US3] Extend the reading-session with `next`/`prev`, `repeatSegment`/`repeatRange`, `betweenVersePauseMs`, and the `between-verses` state in `src/domain/player/reading-session.ts` (depends on T025)
-- [ ] T043 [US3] Implement Bookmark + LibraryEntry persistence (IndexedDB via `idb-keyval`, one `isLastPosition` per doc) in `src/persistence/library.ts` (depends on T008)
-- [ ] T044 [P] [US3] Implement `ScripturePanel` (toggle mode, next/prev, repeat verse/range, pause-duration control) in `src/ui/components/ScripturePanel.tsx`
-- [ ] T045 [US3] Wire scripture mode in `src/app/App.tsx` and `src/ui/hooks/useReadingSession.ts`: re-segment on toggle, auto-save last position, resume on load (depends on T041, T042, T043, T044)
+- [X] T041 [US3] Extend the segmenter with scripture verse mode (`verseLabel`, verse-number → label, sentence fallback) in `src/domain/segmentation/segment.ts` (depends on T023)
+- [X] T042 [US3] Extend the reading-session with `next`/`prev`, `repeatSegment`/`repeatRange`, `betweenVersePauseMs`, and the `between-verses` state in `src/domain/player/reading-session.ts` (depends on T025)
+- [X] T043 [US3] Implement Bookmark + LibraryEntry persistence (IndexedDB via `idb-keyval`, one `isLastPosition` per doc) in `src/persistence/library.ts` (depends on T008)
+- [X] T044 [P] [US3] Implement `ScripturePanel` (toggle mode, next/prev, repeat verse/range, pause-duration control) in `src/ui/components/ScripturePanel.tsx`
+- [X] T045 [US3] Wire scripture mode in `src/app/App.tsx` and `src/ui/hooks/useReadingSession.ts`: re-segment on toggle, auto-save last position, resume on load (depends on T041, T042, T043, T044)
 
 **Checkpoint**: Scripture reading works end-to-end and persists position.
 

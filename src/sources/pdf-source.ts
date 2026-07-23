@@ -29,8 +29,11 @@ let cachedGetDocument: GetDocumentFn | null = null;
 async function defaultGetDocument(): Promise<GetDocumentFn> {
   if (cachedGetDocument) return cachedGetDocument;
   const pdfjs = await import('pdfjs-dist');
+  // pdf.js v4 ships an ES-module worker. Instantiate it explicitly as a module
+  // worker and hand pdf.js the port, so it never falls back to a classic worker
+  // (which fails to load the .mjs and makes getDocument hang). Works in dev+build.
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  pdfjs.GlobalWorkerOptions.workerPort = new Worker(workerUrl, { type: 'module' });
   // pdf.js's rich types are structurally compatible with our minimal interface
   // (we only read numPages / getPage / getTextContent().items[].str).
   const fn: GetDocumentFn = (data) =>

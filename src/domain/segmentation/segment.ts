@@ -80,14 +80,74 @@ function segmentSentences(rawText: string): Segment[] {
   return segments;
 }
 
+// A verse marker is a number (or chapter:verse) at the start of the text, after a
+// line break, or right after sentence-ending punctuation — never a bare number in
+// the middle of a sentence. This keeps prose numbers ("7 days") from being mistaken
+// for verses while catching both line-per-verse and inline scripture formats.
+const VERSE_MARKER = /(^|[\n.!?”"'’)\]])(\s*)(\d+)(?::(\d+))?\s+/g;
+
+function isBoundaryPunctuation(lead: string): boolean {
+  return lead !== '' && lead !== '\n';
+}
+
+function segmentVerses(rawText: string): Segment[] {
+  const text = rawText.replace(/\r\n/g, '\n');
+  const matches = [...text.matchAll(VERSE_MARKER)];
+  // Need at least two markers to trust this as verse-structured text.
+  if (matches.length < 2) return [];
+
+  const segments: Segment[] = [];
+  let chapterCarry: number | undefined;
+
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i]!;
+    const num = Number(m[3]);
+    const verseGroup = m[4];
+    const bodyStart = m.index! + m[0].length;
+
+    let bodyEnd: number;
+    if (i + 1 < matches.length) {
+      const next = matches[i + 1]!;
+      // A boundary punctuation belongs to THIS verse, so include it.
+      bodyEnd = next.index! + (isBoundaryPunctuation(next[1] ?? '') ? 1 : 0);
+    } else {
+      bodyEnd = text.length;
+    }
+
+    const body = text.slice(bodyStart, bodyEnd).trim();
+    if (body.length === 0) continue;
+
+    let chapter: number | undefined;
+    let verse: number;
+    if (verseGroup !== undefined) {
+      chapter = num;
+      verse = Number(verseGroup);
+      chapterCarry = chapter;
+    } else {
+      chapter = chapterCarry;
+      verse = num;
+    }
+
+    segments.push({
+      index: segments.length,
+      displayText: body,
+      spokenText: normalizeForSpeech(body),
+      verseLabel: { chapter, verse },
+      sourceRef: { charStart: m.index!, charEnd: bodyEnd },
+    });
+  }
+  return segments;
+}
+
 /**
- * Segment raw text. Sentence mode (MVP) always used unless scriptureMode is set.
- * Scripture verse mode is implemented in US3 and falls back to sentence mode when
- * no verse structure is detected.
+ * Segment raw text. Sentence mode is the default; scripture mode segments by verse
+ * and falls back to sentence mode when no verse structure is detected (research §5).
  */
 export function segment(rawText: string, opts: SegmentOptions): Segment[] {
-  // Scripture mode is added in US3; for now behaves as sentence mode.
-  void opts.scriptureMode;
   void opts.structure;
+  if (opts.scriptureMode) {
+    const verses = segmentVerses(rawText);
+    if (verses.length > 0) return verses;
+  }
   return segmentSentences(rawText);
 }

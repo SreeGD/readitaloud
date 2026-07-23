@@ -1,10 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReadingDocument } from '../domain/model/types';
 import { createSpeechEngine } from '../engine/speech/create-engine';
 import { resolveVoice } from '../engine/voices/voices';
 import { TextSource } from '../sources/text-source';
 import { PdfSource } from '../sources/pdf-source';
-import { LoadError } from '../sources/source';
+import { LoadError, type LoadResult } from '../sources/source';
+import {
+  addBookmark,
+  getLastPosition,
+  getRecentDocument,
+  saveLastPosition,
+  saveRecentDocument,
+} from '../persistence/library';
 import { usePreferences } from '../ui/hooks/usePreferences';
 import { useVoices } from '../ui/hooks/useVoices';
 import { useReadingSession } from '../ui/hooks/useReadingSession';
@@ -13,12 +20,18 @@ import { SourcePicker } from '../ui/components/SourcePicker';
 import { Reader } from '../ui/components/Reader';
 import { PlaybackBar } from '../ui/components/PlaybackBar';
 import { VoicePicker } from '../ui/components/VoicePicker';
+import { ScripturePanel } from '../ui/components/ScripturePanel';
 import type { SpeechEngine } from '../engine/speech/speech-engine';
 import { buildDocument } from './build-document';
 
 interface AppProps {
   /** Test seam: inject a SpeechEngine (e.g. FakeSpeechEngine). Defaults to the real one. */
   engineOverride?: SpeechEngine | null;
+}
+
+interface ResumeCandidate {
+  document: ReadingDocument;
+  index: number;
 }
 
 export function App({ engineOverride }: AppProps = {}) {
@@ -31,8 +44,11 @@ export function App({ engineOverride }: AppProps = {}) {
   const session = useReadingSession(engine, prefs);
 
   const [doc, setDoc] = useState<ReadingDocument | null>(null);
+  const [lastLoad, setLastLoad] = useState<LoadResult | null>(null);
   const [message, setMessage] = useState<BannerMessage | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resume, setResume] = useState<ResumeCandidate | null>(null);
+  const startIndexRef = useRef(0);
 
   const audioAvailable = engine !== null && voices.length > 0;
 
@@ -46,10 +62,32 @@ export function App({ engineOverride }: AppProps = {}) {
     }
   }, [voices, prefs.voiceId, prefs.language, updatePrefs]);
 
-  // Load a document into the session whenever it changes.
+  // Offer to resume the most recently read document (FR-016, SC-006).
   useEffect(() => {
-    if (doc) session.load(doc);
+    let cancelled = false;
+    (async () => {
+      const entry = await getRecentDocument();
+      if (cancelled || !entry) return;
+      const index = (await getLastPosition(entry.documentId)) ?? 0;
+      setResume({ document: entry.document, index });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Load a document into the session whenever it changes (honoring a resume index).
+  useEffect(() => {
+    if (doc) session.load(doc, { startIndex: startIndexRef.current });
   }, [doc, session.load]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Persist the document and reading position for a later resume.
+  useEffect(() => {
+    if (doc) void saveRecentDocument(doc);
+  }, [doc]);
+  useEffect(() => {
+    if (doc && session.activeIndex != null) void saveLastPosition(doc.id, session.activeIndex);
+  }, [doc, session.activeIndex]);
 
   // Surface speech errors from the session.
   useEffect(() => {
@@ -72,20 +110,29 @@ export function App({ engineOverride }: AppProps = {}) {
     setMessage({ tone: 'error', text });
   }, []);
 
+  const loadFrom = useCallback(
+    (result: LoadResult) => {
+      setLastLoad(result);
+      startIndexRef.current = 0;
+      setResume(null);
+      setDoc(buildDocument(result, prefs.scriptureMode));
+    },
+    [prefs.scriptureMode],
+  );
+
   const handleLoadText = useCallback(
     async (text: string) => {
       setBusy(true);
       setMessage(null);
       try {
-        const result = await new TextSource().load(text);
-        setDoc(buildDocument(result, prefs.scriptureMode));
+        loadFrom(await new TextSource().load(text));
       } catch (err) {
         showLoadError(err);
       } finally {
         setBusy(false);
       }
     },
-    [prefs.scriptureMode, showLoadError],
+    [loadFrom, showLoadError],
   );
 
   const handleLoadPdf = useCallback(
@@ -96,8 +143,7 @@ export function App({ engineOverride }: AppProps = {}) {
         const loader = new PdfSource(undefined, (p) =>
           setMessage({ tone: 'info', text: `Extracting page ${p.page} of ${p.pages}…` }),
         );
-        const result = await loader.load(file);
-        setDoc(buildDocument(result, prefs.scriptureMode));
+        loadFrom(await loader.load(file));
         setMessage(null);
       } catch (err) {
         showLoadError(err);
@@ -105,21 +151,69 @@ export function App({ engineOverride }: AppProps = {}) {
         setBusy(false);
       }
     },
-    [prefs.scriptureMode, showLoadError],
+    [loadFrom, showLoadError],
   );
 
+  const handleScriptureToggle = useCallback(
+    (on: boolean) => {
+      updatePrefs({ scriptureMode: on });
+      if (lastLoad) {
+        startIndexRef.current = 0;
+        setDoc(buildDocument(lastLoad, on));
+      }
+    },
+    [lastLoad, updatePrefs],
+  );
+
+  const handleBookmark = useCallback(async () => {
+    if (!doc || session.activeIndex == null) return;
+    const seg = doc.segments[session.activeIndex];
+    const label =
+      seg?.verseLabel?.verse != null
+        ? `Verse ${seg.verseLabel.chapter ? `${seg.verseLabel.chapter}:` : ''}${seg.verseLabel.verse}`
+        : `Segment ${session.activeIndex + 1}`;
+    await addBookmark({
+      id: `bm-${doc.id}-${session.activeIndex}`,
+      documentId: doc.id,
+      segmentIndex: session.activeIndex,
+      label,
+      createdAt: Date.now(),
+      isLastPosition: false,
+    });
+    setMessage({ tone: 'info', text: `Bookmarked ${label}.` });
+  }, [doc, session.activeIndex]);
+
+  const handleResume = useCallback(() => {
+    if (!resume) return;
+    startIndexRef.current = resume.index;
+    setLastLoad(null);
+    setDoc(resume.document);
+    setResume(null);
+  }, [resume]);
+
   const segments = doc?.segments ?? [];
+  const canNavigate = audioAvailable && segments.length > 0;
 
   return (
     <div className="app">
       <header className="app__header">
         <h1 className="app__title">Read It Aloud</h1>
         <p className="app__tagline">
-          A private, on-device reader for your text and PDFs. Nothing leaves your device.
+          A private, on-device reader for your text, PDFs, and scriptures. Nothing leaves your
+          device.
         </p>
       </header>
 
       <MessageBanner message={message} onDismiss={() => setMessage(null)} />
+
+      {resume && !doc && (
+        <div className="resume" role="note">
+          <span>You have an unfinished reading: “{resume.document.source.name}”.</span>
+          <button type="button" className="btn btn--primary" onClick={handleResume}>
+            Resume where you left off
+          </button>
+        </div>
+      )}
 
       {!audioAvailable && (
         <p className="notice" role="note">
@@ -135,7 +229,7 @@ export function App({ engineOverride }: AppProps = {}) {
         <div className="controls">
           <PlaybackBar
             status={session.status}
-            canPlay={audioAvailable && segments.length > 0}
+            canPlay={canNavigate}
             rate={prefs.rate}
             pitch={prefs.pitch}
             volume={prefs.volume}
@@ -153,6 +247,20 @@ export function App({ engineOverride }: AppProps = {}) {
             onSelect={(voiceId) => updatePrefs({ voiceId })}
           />
         </div>
+
+        <ScripturePanel
+          scriptureMode={prefs.scriptureMode}
+          onToggle={handleScriptureToggle}
+          betweenVersePauseMs={prefs.betweenVersePauseMs}
+          onPauseChange={(ms) => updatePrefs({ betweenVersePauseMs: ms })}
+          repeat={session.repeat}
+          onRepeatChange={session.setRepeat}
+          verseCount={segments.length}
+          onPrev={session.prev}
+          onNext={session.next}
+          onBookmark={handleBookmark}
+          canNavigate={canNavigate}
+        />
 
         <Reader segments={segments} activeIndex={session.activeIndex} onSeek={session.seek} />
       </main>
